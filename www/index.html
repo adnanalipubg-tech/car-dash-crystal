@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>مشغل السيارة الكريستالي</title>
+  <title>Car Dash Crystal</title>
   <style>
     :root {
       --bg-1: #070d18;
@@ -14,8 +14,6 @@
       --accent-2: #818cf8;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --danger: #f43f5e;
-      --ok: #22c55e;
     }
 
     * {
@@ -46,14 +44,11 @@
 
     .glass {
       background: var(--glass);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--glass-border);
       border-radius: 22px;
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
     }
 
-    /* الجانب الأيمن: شاشة العرض والتحكم */
     .stage {
       display: flex;
       flex-direction: column;
@@ -76,7 +71,6 @@
       gap: 10px;
       font-weight: 700;
       font-size: 16px;
-      letter-spacing: 0.2px;
     }
 
     .crystal-dot {
@@ -143,7 +137,6 @@
       font-size: 38px;
       background: linear-gradient(145deg, rgba(56, 189, 248, 0.25), rgba(129, 140, 248, 0.22));
       border: 1px solid rgba(255, 255, 255, 0.28);
-      box-shadow: 0 0 36px rgba(56, 189, 248, 0.25);
     }
 
     .track-title {
@@ -191,11 +184,6 @@
       font-size: 15px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.08s ease, background 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.96);
     }
 
     button.primary {
@@ -218,7 +206,6 @@
       color: var(--muted);
     }
 
-    /* الجانب الأيسر: إضافة روابط/ملفات وقائمة التشغيل */
     .sidebar {
       display: flex;
       flex-direction: column;
@@ -233,4 +220,333 @@
       gap: 8px;
     }
 
-    input[type="text"]
+    input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(0, 0, 0, 0.28);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .playlist {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 4px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+
+    .item.playing {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .item-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .del-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.18);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    @media (max-aspect-ratio: 1/1) {
+      .app {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1.15fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="glass stage">
+      <div class="topbar">
+        <div class="brand">
+          <span class="crystal-dot"></span>
+          <span>Car Dash Crystal</span>
+        </div>
+        <div class="clock" id="clock">--:--</div>
+      </div>
+
+      <div class="screen">
+        <video id="player" playsinline preload="metadata"></video>
+        <div class="audio-art" id="audioArt">
+          <div class="ring">💎</div>
+          <div class="track-title" id="trackTitle">Select a file or stream URL</div>
+          <div class="track-sub" id="trackSub">Landscape dash ready</div>
+        </div>
+      </div>
+
+      <div class="seek-wrap">
+        <span id="curTime">00:00</span>
+        <input type="range" id="seek" min="0" max="1000" value="0" />
+        <span id="durTime">00:00</span>
+      </div>
+
+      <div class="controls">
+        <button id="prevBtn" title="Previous">⏮</button>
+        <button id="playBtn" class="primary" title="Play/Pause">▶</button>
+        <button id="nextBtn" title="Next">⏭</button>
+        <button id="loopBtn" title="Loop">🔁</button>
+        <button id="fsBtn" title="Fullscreen">⛶</button>
+        <button id="pickBtn" title="Files">📂</button>
+      </div>
+
+      <div class="vol-row">
+        <span>🔊</span>
+        <input type="range" id="vol" min="0" max="1" step="0.02" value="0.85" />
+        <span id="volPct">85%</span>
+      </div>
+    </section>
+
+    <aside class="glass sidebar">
+      <div class="add-row">
+        <input type="text" id="urlInput" placeholder="Paste MP3 / MP4 / stream URL..." />
+        <button id="addUrlBtn" class="primary">Add</button>
+      </div>
+
+      <div class="status" id="status">Playlist saved locally</div>
+      <div class="playlist" id="playlist"></div>
+      <input type="file" id="fileInput" accept="audio/*,video/*" multiple hidden />
+    </aside>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "crystal_car_playlist_v1";
+    const player = document.getElementById("player");
+    const audioArt = document.getElementById("audioArt");
+    const trackTitle = document.getElementById("trackTitle");
+    const trackSub = document.getElementById("trackSub");
+    const seek = document.getElementById("seek");
+    const curTime = document.getElementById("curTime");
+    const durTime = document.getElementById("durTime");
+    const vol = document.getElementById("vol");
+    const volPct = document.getElementById("volPct");
+    const playlistEl = document.getElementById("playlist");
+    const statusEl = document.getElementById("status");
+    const urlInput = document.getElementById("urlInput");
+    const fileInput = document.getElementById("fileInput");
+    const playBtn = document.getElementById("playBtn");
+    const loopBtn = document.getElementById("loopBtn");
+
+    let items = loadPlaylist();
+    let currentIndex = -1;
+    let isSeeking = false;
+
+    function loadPlaylist() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function savePlaylist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items.filter((i) => !i.isLocal)));
+      } catch {}
+    }
+
+    function fmtTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "00:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    }
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    function renderPlaylist() {
+      playlistEl.innerHTML = "";
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "track-sub";
+        empty.style.padding = "14px";
+        empty.textContent = "Add a URL above or tap 📂 to pick local media.";
+        playlistEl.appendChild(empty);
+        return;
+      }
+
+      items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "item" + (idx === currentIndex ? " playing" : "");
+        row.onclick = () => playIndex(idx);
+
+        const name = document.createElement("div");
+        name.className = "item-name";
+        name.textContent = (item.isLocal ? "📁 " : "🌐 ") + item.name;
+
+        const del = document.createElement("button");
+        del.className = "del-btn";
+        del.textContent = "Del";
+        del.onclick = (e) => {
+          e.stopPropagation();
+          removeIndex(idx);
+        };
+
+        row.append(name, del);
+        playlistEl.appendChild(row);
+      });
+    }
+
+    function playIndex(idx) {
+      if (idx < 0 || idx >= items.length) return;
+      currentIndex = idx;
+      const item = items[idx];
+
+      player.src = item.url;
+      trackTitle.textContent = item.name;
+      trackSub.textContent = item.isLocal ? "Local file" : "Stream URL";
+
+      const isVideo = /\.(mp4|webm|mkv|mov)(\?|$)/i.test(item.name) || /\.(mp4|webm|m3u8)(\?|$)/i.test(item.url);
+      audioArt.classList.toggle("hidden", isVideo);
+
+      renderPlaylist();
+      player.play().then(() => setStatus("Playing: " + item.name)).catch(() => setStatus("Tap Play to start"));
+    }
+
+    function removeIndex(idx) {
+      if (idx === currentIndex) {
+        player.pause();
+        player.removeAttribute("src");
+        player.load();
+        currentIndex = -1;
+        trackTitle.textContent = "Select a file or stream URL";
+        audioArt.classList.remove("hidden");
+      } else if (idx < currentIndex) {
+        currentIndex--;
+      }
+      items.splice(idx, 1);
+      savePlaylist();
+      renderPlaylist();
+    }
+
+    document.getElementById("addUrlBtn").onclick = () => {
+      const url = urlInput.value.trim();
+      if (!url) return;
+      const cleanName = url.split("/").pop()?.split("?")[0] || "Stream";
+      items.unshift({ name: decodeURIComponent(cleanName), url, isLocal: false });
+      urlInput.value = "";
+      savePlaylist();
+      renderPlaylist();
+      playIndex(0);
+    };
+
+    document.getElementById("pickBtn").onclick = () => fileInput.click();
+
+    fileInput.onchange = () => {
+      const files = Array.from(fileInput.files || []);
+      if (!files.length) return;
+      const startIdx = items.length;
+      files.forEach((f) => items.push({ name: f.name, url: URL.createObjectURL(f), isLocal: true }));
+      renderPlaylist();
+      playIndex(startIdx);
+      fileInput.value = "";
+    };
+
+    playBtn.onclick = () => {
+      if (!player.src && items.length) return playIndex(0);
+      if (player.paused) player.play().catch(() => {});
+      else player.pause();
+    };
+
+    document.getElementById("prevBtn").onclick = () => {
+      if (items.length) playIndex((currentIndex - 1 + items.length) % items.length);
+    };
+
+    document.getElementById("nextBtn").onclick = () => {
+      if (items.length) playIndex((currentIndex + 1) % items.length);
+    };
+
+    loopBtn.onclick = () => {
+      player.loop = !player.loop;
+      loopBtn.classList.toggle("active", player.loop);
+      setStatus(player.loop ? "Loop on" : "Loop off");
+    };
+
+    document.getElementById("fsBtn").onclick = () => {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen().catch(() => {});
+      else if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    };
+
+    vol.oninput = () => {
+      player.volume = Number(vol.value);
+      volPct.textContent = Math.round(player.volume * 100) + "%";
+    };
+
+    seek.onpointerdown = () => { isSeeking = true; };
+    seek.onpointerup = () => {
+      isSeeking = false;
+      if (Number.isFinite(player.duration) && player.duration > 0) {
+        player.currentTime = (Number(seek.value) / 1000) * player.duration;
+      }
+    };
+
+    player.addEventListener("timeupdate", () => {
+      curTime.textContent = fmtTime(player.currentTime);
+      durTime.textContent = fmtTime(player.duration);
+      if (!isSeeking && Number.isFinite(player.duration) && player.duration > 0) {
+        seek.value = Math.round((player.currentTime / player.duration) * 1000);
+      }
+    });
+
+    player.addEventListener("play", () => { playBtn.textContent = "⏸"; });
+    player.addEventListener("pause", () => { playBtn.textContent = "▶"; });
+    player.addEventListener("ended", () => {
+      if (!player.loop && items.length > 1) playIndex((currentIndex + 1) % items.length);
+    });
+    player.addEventListener("error", () => setStatus("Failed to load media source"));
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    player.volume = Number(vol.value);
+    updateClock();
+    setInterval(updateClock, 15000);
+    renderPlaylist();
+  </script>
+</body>
+</html>
